@@ -1,0 +1,254 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth (NextAuth) ──────────────────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  emailVerified  DateTime?
+  image          String?
+  hashedPassword String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  accounts         Account[]
+  sessions         Session[]
+  profile          UserProfile?
+  resumeSources    ResumeSource[]
+  jobSearches      JobSearch[]
+  jobPostings      JobPosting[]
+  applications     Application[]
+  tailoredResumes  TailoredResume[]
+  coverLetters     CoverLetter[]
+  recruiterMsgs    RecruiterMessage[]
+  activityLogs     ActivityLog[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── User Profile ─────────────────────────────────────────────────────────────
+
+model UserProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  name              String?
+  email             String?
+  phone             String?
+  linkedIn          String?
+  github            String?
+  portfolio         String?
+  address           String?
+  workAuthorization String   @default("US Citizen")
+  sponsorshipNeeded Boolean  @default(false)
+  education         Json     @default("[]")
+  experience        Json     @default("[]")
+  projects          Json     @default("[]")
+  skills            Json     @default("[]")
+  certifications    Json     @default("[]")
+  leadership        Json     @default("[]")
+  achievements      Json     @default("[]")
+  rawText           String?  @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Resume Source (uploaded files) ──────────────────────────────────────────
+
+model ResumeSource {
+  id        String    @id @default(cuid())
+  userId    String
+  fileName  String
+  fileUrl   String
+  fileType  String    // pdf | docx | tex | txt
+  parsedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Job Search Session ───────────────────────────────────────────────────────
+
+model JobSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  filters   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobPostings JobPosting[]
+}
+
+// ─── Job Postings ─────────────────────────────────────────────────────────────
+
+model JobPosting {
+  id              String    @id @default(cuid())
+  userId          String
+  jobSearchId     String?
+  title           String
+  company         String
+  location        String?
+  locationType    String?   // remote | hybrid | on-site
+  jobType         String?   // internship | full-time | part-time | contract
+  description     String    @db.Text
+  requiredSkills  Json      @default("[]")
+  preferredSkills Json      @default("[]")
+  qualifications  Json      @default("[]")
+  recruiterName   String?
+  recruiterTitle  String?
+  recruiterLinkedIn String?
+  applicationUrl  String?
+  source          String?   // adzuna | manual | linkedin | csv
+  salary          String?
+  postedAt        DateTime?
+  matchScore      Int?
+  matchDetails    Json?
+  createdAt       DateTime  @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobSearch   JobSearch?   @relation(fields: [jobSearchId], references: [id])
+  applications Application[]
+}
+
+// ─── Tailored Resumes ─────────────────────────────────────────────────────────
+
+model TailoredResume {
+  id            String   @id @default(cuid())
+  userId        String
+  applicationId String?  @unique
+  jobPostingId  String
+  latexContent  String   @db.Text
+  pdfUrl        String?
+  plainText     String?  @db.Text
+  version       Int      @default(1)
+  createdAt     DateTime @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id])
+}
+
+// ─── Cover Letters ────────────────────────────────────────────────────────────
+
+model CoverLetter {
+  id            String   @id @default(cuid())
+  userId        String
+  applicationId String?  @unique
+  jobPostingId  String
+  content       String   @db.Text
+  fileUrl       String?
+  version       Int      @default(1)
+  createdAt     DateTime @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id])
+}
+
+// ─── Applications ─────────────────────────────────────────────────────────────
+
+model Application {
+  id           String            @id @default(cuid())
+  userId       String
+  jobPostingId String
+  status       ApplicationStatus @default(FOUND)
+  appliedAt    DateTime?
+  notes        String?           @db.Text
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobPosting     JobPosting        @relation(fields: [jobPostingId], references: [id])
+  tailoredResume TailoredResume?
+  coverLetter    CoverLetter?
+  recruiterMsg   RecruiterMessage?
+}
+
+// ─── Recruiter Messages ───────────────────────────────────────────────────────
+
+model RecruiterMessage {
+  id             String    @id @default(cuid())
+  applicationId  String    @unique
+  userId         String
+  recipientName  String?
+  recipientTitle String?
+  platform       String?   // linkedin | email | handshake
+  content        String    @db.Text
+  status         String    @default("drafted") // drafted | approved | sent
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id])
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Activity Log ─────────────────────────────────────────────────────────────
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum ApplicationStatus {
+  FOUND
+  RESUME_GENERATED
+  READY_TO_APPLY
+  APPLIED
+  MESSAGE_DRAFTED
+  MESSAGE_SENT
+  INTERVIEW
+  REJECTED
+  OFFER
+}

@@ -1,0 +1,161 @@
+%-------------------------
+% Jake's Resume Template
+% Source: https://github.com/jakegut/resume
+% License: MIT
+%-------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+%--------- Custom Commands ----------
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%---------- DOCUMENT STARTS ----------
+
+\begin{document}
+
+%---------- HEADING ----------
+\begin{center}
+    \textbf{\Huge \scshape Alex Chen} \\ \vspace{1pt}
+    \small 123-456-7890 $|$
+    \href{mailto:alex@example.com}{\underline{alex@example.com}} $|$
+    \href{https://linkedin.com/in/alexchen}{\underline{linkedin.com/in/alexchen}} $|$
+    \href{https://github.com/alexchen}{\underline{github.com/alexchen}}
+\end{center}
+
+
+%---------- EDUCATION ----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {University of California, Berkeley}{Berkeley, CA}
+      {Bachelor of Science in Computer Science, GPA: 3.8}{Aug. 2021 -- May 2025}
+  \resumeSubHeadingListEnd
+
+
+%---------- EXPERIENCE ----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Software Engineering Intern}{Jun. 2023 -- Aug. 2023}
+      {Stripe}{San Francisco, CA}
+      \resumeItemListStart
+        \resumeItem{Built a real-time fraud detection dashboard using React and WebSockets, reducing false positive rate by 12\%}
+        \resumeItem{Refactored payment retry logic in Python microservice, improving throughput by 35\%}
+        \resumeItem{Wrote integration tests with pytest achieving 95\% coverage for the billing module}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Undergraduate Research Assistant}{Jan. 2023 -- May 2023}
+      {UC Berkeley RISE Lab}{Berkeley, CA}
+      \resumeItemListStart
+        \resumeItem{Implemented distributed caching layer in Apache Spark that reduced query latency by 40\%}
+        \resumeItem{Co-authored paper accepted at VLDB 2023 on adaptive query optimization}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+
+%---------- PROJECTS ----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{ApplyPilot AI} $|$ \emph{TypeScript, Next.js, OpenAI, PostgreSQL}}{Jan. 2024}
+          \resumeItemListStart
+            \resumeItem{Built a full-stack AI job application platform that tailors resumes per job posting using GPT-4o}
+            \resumeItem{Implemented Jake's Resume LaTeX generation pipeline with PDF compilation via pdflatex}
+            \resumeItem{Integrated Adzuna API for live job search with real-time match scoring (0--100 rubric)}
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Distributed Key-Value Store} $|$ \emph{Go, Raft consensus}}{Oct. 2023}
+          \resumeItemListStart
+            \resumeItem{Implemented Raft consensus protocol from scratch in Go supporting leader election and log replication}
+            \resumeItem{Achieved 99.9\% availability under simulated network partition failures}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+
+%---------- TECHNICAL SKILLS ----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: Python, TypeScript, Go, Java, C++, SQL} \\
+     \textbf{Frameworks}{: React, Next.js, Node.js, FastAPI, Apache Spark} \\
+     \textbf{Tools}{: Docker, Kubernetes, Terraform, AWS, Git, PostgreSQL, Redis} \\
+    }}
+ \end{itemize}
+
+
+\end{document}
